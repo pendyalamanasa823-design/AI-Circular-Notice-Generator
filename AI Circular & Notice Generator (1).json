@@ -1,0 +1,281 @@
+{
+  "name": "AI Circular & Notice Generator",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "e263560b-3e79-4e18-8b46-9a427542d03b",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        464
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "eventType",
+              "value": "Holiday",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "title",
+              "value": "Independence Day",
+              "type": "string"
+            },
+            {
+              "id": "3",
+              "name": "Start Date",
+              "value": "15-08-2026",
+              "type": "string"
+            },
+            {
+              "id": "fb5821d0-afb8-4982-897d-f5cb4239fc12",
+              "name": "End Date",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "4",
+              "name": "time",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "5",
+              "name": "description",
+              "value": "The school will remain closed in observance of independence day Holiday.",
+              "type": "string"
+            },
+            {
+              "id": "ea0e6478-2bc7-40e3-ab84-1b203ea4d142",
+              "name": "Schoolname",
+              "value": "First Cry",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "353d5e44-22c8-40e6-b569-bad37c7cae34",
+      "name": "Event Information Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        464,
+        464
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=School Name:\n{{$json[\"Schoolname\"]}}\n\nEvent Type:\n{{$json.eventType}}\n\nTitle:\n{{$json.title}}\n\n{{$json[\"Start Date\"]}}\n{{$json[\"End Date\"]}}\n\nDescription:\n{{$json.description}}",
+        "options": {
+          "systemMessage": "You are a helpful assistant specialized in creating professional school communications for preschool and daycare institutions."
+        }
+      },
+      "id": "b67e5b77-8499-4801-8b84-58bf45f2b195",
+      "name": "AI Circular Generator",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        688,
+        464
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Using the circular information provided below:\n\n{{ $json.output }}\n\nGenerate a WhatsApp-friendly message.\n\nRequirements:\n* Maximum 100 words\n* Friendly and professional\n* Easy to read on mobile\n* Include important dates and timings\n* End with a thank-you note",
+        "options": {
+          "systemMessage": "You are a helpful assistant specialized in creating concise mobile-friendly messages for parents."
+        }
+      },
+      "id": "752d0772-c476-46a9-ba48-c19d589550d2",
+      "name": "WhatsApp Message Generator",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1040,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Create a professional email from the circular below:\n\n{{$json.output}}\n\nReturn as a formal school letter.\n\nFormat:\n\nSUBJECT: ...\n\nDear Parents,\n\n...\n\nWarm Regards,\n\nSchool Administration",
+        "options": {
+          "systemMessage": "You are a helpful assistant specialized in creating professional email communications for schools."
+        }
+      },
+      "id": "253f78ec-77d6-4bba-85f3-141d0c5913fc",
+      "name": "Email Circular Generator",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1040,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "PENDYALAMANASA823@GMAIL.COM",
+        "subject": "First Cry",
+        "message": "={{$json.htmlEmail}}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "1be0497f-0287-4a14-991c-13171618ad49",
+      "name": "Send Email (Optional)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1616,
+        608
+      ],
+      "webhookId": "5d4f11c1-5679-4ad7-b71a-04192c5a48b2",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZWIyQgIjktvLKAWy",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        432
+      ],
+      "id": "3b58bb3f-93b2-45bf-8f61-348056e568ff",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "fMavuK4835XayqVw",
+          "name": "Groq account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const email = $json.output;\n\nconst html = email\n  .replace(/\\n\\n/g, '<br><br>')\n  .replace(/\\n/g, '<br>');\n\nreturn [{\n  json: {\n    htmlEmail: html\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1392,
+        608
+      ],
+      "id": "ae032e88-5d48-4953-9d62-1f94c355995d",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Event Information Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Event Information Input": {
+      "main": [
+        [
+          {
+            "node": "AI Circular Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Circular Generator": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp Message Generator",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email Circular Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Circular Generator": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "WhatsApp Message Generator",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "AI Circular Generator",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Email Circular Generator",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send Email (Optional)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ec2879b9-f2d5-4f40-adce-9bb7fd7d58ed",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "061164d3b16d3c05e09f6005ed57a5e198a5117483077d1898e165fc06c3de6c"
+  },
+  "id": "NYtw0FJtKx9LcSyp",
+  "tags": []
+}
